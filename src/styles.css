@@ -26,7 +26,7 @@
   --accent: oklch(.94 .024 173); --border: oklch(.91 .009 170); --destructive: oklch(.55 .17 26);
   --sidebar: oklch(.215 .018 185); --sidebar-foreground: oklch(.91 .008 175); --sidebar-muted: oklch(.65 .013 177);
   --sidebar-active: oklch(.32 .023 176); --mint: oklch(.83 .104 160); --success: oklch(.45 .095 160);
-  --warning: oklch(.55 .12  seventy); --warning: oklch(.56 .12 70); --danger: oklch(.55 .17 26);
+  --warning: oklch(.56 .12 70); --danger: oklch(.55 .17 26);
   --success-soft: oklch(.95 .028 163); --warning-soft: oklch(.962 .033 86); --danger-soft: oklch(.967 .016 28);
   --map-fill: oklch(.88 .017 174); --map-line: oklch(.93 .008 174); --panel-shadow: 0 2px 6px oklch(.2 .01 180 / .025);
 }

@@ -77,14 +77,15 @@ async function askAgent<T extends z.ZodType>(name: string, schema: T, input: str
   const jsonSchema = z.toJSONSchema(schema);
   let text = "";
   let completed = false;
+  let refusedOrIncomplete = false;
   try {
     const stream = await streamResponse({ model: "openai/gpt-6-astra", instructions: `${safetyInstructions}\nAgent: ${name}`, input, reasoning: { effort: "low" }, text: { format: { type: "json_schema", name: name.replace(/\s/g, "_"), schema: jsonSchema, strict: true } } });
     for await (const event of stream) {
       if (event.type === "response.output_text.delta") text += event.delta;
       if (event.type === "response.completed") completed = true;
-      if (event.type === "response.incomplete" || event.type === "response.refusal.done" || event.type === "error") throw new Error("The agent could not produce a complete evidence-backed response.");
+      if (event.type === "response.incomplete" || event.type === "response.refusal.done") refusedOrIncomplete = true;
     }
-    if (!completed) throw new Error("Incomplete agent response.");
+    if (!completed || refusedOrIncomplete) throw new Error("The agent could not produce a complete evidence-backed response.");
     return schema.parse(JSON.parse(text));
   } catch (error) { return handleAIError(error); }
 }
@@ -118,9 +119,11 @@ export async function analyzeSpecification(data: { title: string; feature: strin
   const corpus = JSON.stringify(retrieved);
   const brief = `Product specification: ${data.feature}\nJurisdictions: ${data.jurisdictions.join(", ")}\nCorpus: ${corpus}\n${data.amendment ? "HYPOTHETICAL AMENDMENT SIMULATION, not current law." : ""}`;
   const regulatory = await askAgent("Regulatory Analysis", z.object({ requirements: z.array(requirementSchema), limitations: z.array(z.string()) }), `${brief}\nMap applicable requirements to exact quotes. No evidence means no requirement. Consider exceptions and applicability.`);
-  const detection = await askAgent("Conflict Detection", z.object({ conflicts: z.array(conflictSchema), limitations: z.array(z.string()) }), `${brief}\nVerified candidate requirements: ${JSON.stringify(regulatory.requirements)}\nIdentify cross-jurisdiction contradictions, if established, and potential tensions. Zero conflicts is a valid result.`);
-  const architecture = await askAgent("Solution Architect", z.object({ solutions: z.array(solutionSchema), limitations: z.array(z.string()) }), `${brief}\nRequirements: ${JSON.stringify(regulatory.requirements)}\nConflicts: ${JSON.stringify(detection.conflicts)}\nRecommend technically feasible safeguards. Each solution needs exact source quotes. Preserve mandatory erasure and breach-notification rights. Do not claim definitive compliance.`);
-  const report = validateEvidence(reportSchema.parse({ summary: "Three analysis agents completed an evidence-grounded review of the retrieved corpus. Findings remain subject to applicability review and legal counsel.", requirements: regulatory.requirements, conflicts: detection.conflicts, solutions: architecture.solutions, limitations: [...regulatory.limitations, ...detection.limitations, ...architecture.limitations, "Retrieval is limited to 12 relevant excerpts per jurisdiction; omitted provisions may alter these findings.", "PDF text is extracted in your browser and must be checked against the original document.", ...(!detection.conflicts.length ? ["A regulatory conflict cannot be established from the retrieved evidence."] : [])] }), retrieved);
+  const checkedRequirements = validateEvidence({ summary: "", requirements: regulatory.requirements, conflicts: [], solutions: [], limitations: regulatory.limitations }, retrieved);
+  const detection = await askAgent("Conflict Detection", z.object({ conflicts: z.array(conflictSchema), limitations: z.array(z.string()) }), `${brief}\nVerified candidate requirements: ${JSON.stringify(checkedRequirements.requirements)}\nIdentify cross-jurisdiction contradictions, if established, and potential tensions. Zero conflicts is a valid result.`);
+  const checkedConflicts = validateEvidence({ ...checkedRequirements, conflicts: detection.conflicts, limitations: [...checkedRequirements.limitations, ...detection.limitations] }, retrieved);
+  const architecture = await askAgent("Solution Architect", z.object({ solutions: z.array(solutionSchema), limitations: z.array(z.string()) }), `${brief}\nRequirements: ${JSON.stringify(checkedRequirements.requirements)}\nConflicts: ${JSON.stringify(checkedConflicts.conflicts)}\nRecommend technically feasible safeguards. Each solution needs exact source quotes. Set preservesErasureRights and preservesBreachDeadlines truthfully: false if any safeguard removes mandatory erasure rights or weakens mandatory breach notification deadlines. Preserve all mandatory rights. Do not claim definitive compliance.`);
+  const report = validateEvidence(reportSchema.parse({ summary: "Three analysis agents completed an evidence-grounded review of the retrieved corpus. Findings remain subject to applicability review and legal counsel.", requirements: checkedRequirements.requirements, conflicts: checkedConflicts.conflicts, solutions: architecture.solutions, limitations: [...checkedConflicts.limitations, ...architecture.limitations, "Retrieval is limited to 12 relevant excerpts per jurisdiction; omitted provisions may alter these findings.", "PDF text is extracted in your browser and must be checked against the original document.", ...(!checkedConflicts.conflicts.length ? ["A regulatory conflict cannot be established from the retrieved evidence."] : [])] }), retrieved);
   const { data: saved, error } = await context.supabase.from("analyses").insert({ user_id: context.userId, title: data.title, feature: data.feature, jurisdictions: data.jurisdictions, report: JSON.parse(JSON.stringify(report)) as NonNullable<Json>, amendment: data.amendment ? JSON.parse(JSON.stringify(data.amendment)) as Json : null, baseline_id: data.baselineId ?? null }).select("id,created_at").single();
   if (error || !saved) throw new Error("The review completed but could not be saved. Please check the connection.");
   return { ...saved, report, clauses: retrieved };
