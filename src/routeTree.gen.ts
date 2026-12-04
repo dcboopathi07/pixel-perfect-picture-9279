@@ -10,33 +10,141 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as AmendmentsRouteImport } from './routes/amendments'
+import { Route as AnalysisRouteImport } from './routes/analysis'
+import { Route as CitationsRouteImport } from './routes/citations'
+import { Route as ConflictsRouteImport } from './routes/conflicts'
+import { Route as DocumentsRouteImport } from './routes/documents'
+import { Route as HistoryRouteImport } from './routes/history'
+import { Route as ResetPasswordRouteImport } from './routes/reset-password'
+import { Route as SolutionsRouteImport } from './routes/solutions'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AmendmentsRoute = AmendmentsRouteImport.update({
+  id: '/amendments',
+  path: '/amendments',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AnalysisRoute = AnalysisRouteImport.update({
+  id: '/analysis',
+  path: '/analysis',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const CitationsRoute = CitationsRouteImport.update({
+  id: '/citations',
+  path: '/citations',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ConflictsRoute = ConflictsRouteImport.update({
+  id: '/conflicts',
+  path: '/conflicts',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const DocumentsRoute = DocumentsRouteImport.update({
+  id: '/documents',
+  path: '/documents',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const HistoryRoute = HistoryRouteImport.update({
+  id: '/history',
+  path: '/history',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ResetPasswordRoute = ResetPasswordRouteImport.update({
+  id: '/reset-password',
+  path: '/reset-password',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const SolutionsRoute = SolutionsRouteImport.update({
+  id: '/solutions',
+  path: '/solutions',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/amendments': typeof AmendmentsRoute
+  '/analysis': typeof AnalysisRoute
+  '/citations': typeof CitationsRoute
+  '/conflicts': typeof ConflictsRoute
+  '/documents': typeof DocumentsRoute
+  '/history': typeof HistoryRoute
+  '/reset-password': typeof ResetPasswordRoute
+  '/solutions': typeof SolutionsRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/amendments': typeof AmendmentsRoute
+  '/analysis': typeof AnalysisRoute
+  '/citations': typeof CitationsRoute
+  '/conflicts': typeof ConflictsRoute
+  '/documents': typeof DocumentsRoute
+  '/history': typeof HistoryRoute
+  '/reset-password': typeof ResetPasswordRoute
+  '/solutions': typeof SolutionsRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/amendments': typeof AmendmentsRoute
+  '/analysis': typeof AnalysisRoute
+  '/citations': typeof CitationsRoute
+  '/conflicts': typeof ConflictsRoute
+  '/documents': typeof DocumentsRoute
+  '/history': typeof HistoryRoute
+  '/reset-password': typeof ResetPasswordRoute
+  '/solutions': typeof SolutionsRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/'
+  fullPaths:
+    | '/'
+    | '/amendments'
+    | '/analysis'
+    | '/citations'
+    | '/conflicts'
+    | '/documents'
+    | '/history'
+    | '/reset-password'
+    | '/solutions'
   fileRoutesByTo: FileRoutesByTo
-  to: '/'
-  id: '__root__' | '/'
+  to:
+    | '/'
+    | '/amendments'
+    | '/analysis'
+    | '/citations'
+    | '/conflicts'
+    | '/documents'
+    | '/history'
+    | '/reset-password'
+    | '/solutions'
+  id:
+    | '__root__'
+    | '/'
+    | '/amendments'
+    | '/analysis'
+    | '/citations'
+    | '/conflicts'
+    | '/documents'
+    | '/history'
+    | '/reset-password'
+    | '/solutions'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  AmendmentsRoute: typeof AmendmentsRoute
+  AnalysisRoute: typeof AnalysisRoute
+  CitationsRoute: typeof CitationsRoute
+  ConflictsRoute: typeof ConflictsRoute
+  DocumentsRoute: typeof DocumentsRoute
+  HistoryRoute: typeof HistoryRoute
+  ResetPasswordRoute: typeof ResetPasswordRoute
+  SolutionsRoute: typeof SolutionsRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -48,11 +156,75 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/amendments': {
+      id: '/amendments'
+      path: '/amendments'
+      fullPath: '/amendments'
+      preLoaderRoute: typeof AmendmentsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/analysis': {
+      id: '/analysis'
+      path: '/analysis'
+      fullPath: '/analysis'
+      preLoaderRoute: typeof AnalysisRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/citations': {
+      id: '/citations'
+      path: '/citations'
+      fullPath: '/citations'
+      preLoaderRoute: typeof CitationsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/conflicts': {
+      id: '/conflicts'
+      path: '/conflicts'
+      fullPath: '/conflicts'
+      preLoaderRoute: typeof ConflictsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/documents': {
+      id: '/documents'
+      path: '/documents'
+      fullPath: '/documents'
+      preLoaderRoute: typeof DocumentsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/history': {
+      id: '/history'
+      path: '/history'
+      fullPath: '/history'
+      preLoaderRoute: typeof HistoryRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/reset-password': {
+      id: '/reset-password'
+      path: '/reset-password'
+      fullPath: '/reset-password'
+      preLoaderRoute: typeof ResetPasswordRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/solutions': {
+      id: '/solutions'
+      path: '/solutions'
+      fullPath: '/solutions'
+      preLoaderRoute: typeof SolutionsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  AmendmentsRoute: AmendmentsRoute,
+  AnalysisRoute: AnalysisRoute,
+  CitationsRoute: CitationsRoute,
+  ConflictsRoute: ConflictsRoute,
+  DocumentsRoute: DocumentsRoute,
+  HistoryRoute: HistoryRoute,
+  ResetPasswordRoute: ResetPasswordRoute,
+  SolutionsRoute: SolutionsRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

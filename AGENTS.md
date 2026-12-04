@@ -28,3 +28,10 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+## Application architecture
+- Use TanStack content routes within a shared workspace provider; session-gated browser queries keep the public dashboard available without leaking private records.
+- Keep AI orchestration in authenticated server functions and server-only helpers; browser code must never call model inference directly.
+- Store PDFs privately and native-size semantic embeddings per extracted clause; verify every returned citation deterministically before saving an analysis.
+- Simulations replace one clause in an analysis-only corpus and retain baseline links; never mutate the original statute.
+- Extract text with a dynamically imported browser PDF library; native Python PDF processing cannot run on the deployment runtime.
